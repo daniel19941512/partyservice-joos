@@ -11,42 +11,86 @@
             --text: #333;
         }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
-        h1, h2, h3 { color: var(--primary); }
-        .container { display: flex; gap: 20px; max-width: 1200px; margin: 0 auto; flex-wrap: wrap; }
+        h1, h2, h3 { color: var(--primary); margin-top: 0; }
+        
+        /* Layout für Menü & Warenkorb */
+        #shop-view { display: flex; gap: 20px; max-width: 1200px; margin: 0 auto; flex-wrap: wrap; }
         .menu-section { flex: 2; min-width: 300px; }
         .cart-section { flex: 1; min-width: 300px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); align-self: flex-start; position: sticky; top: 20px;}
+        
+        /* Produkte */
         .category { margin-bottom: 30px; }
         .product-card { background: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
         .product-info h4 { margin: 0 0 5px 0; }
         .product-info p { margin: 0; font-size: 0.9em; color: #666; }
         .controls { display: flex; align-items: center; gap: 10px; }
         input[type="number"] { width: 60px; padding: 5px; }
-        button { background: var(--primary); color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; }
+        
+        /* Buttons */
+        button { background: var(--primary); color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
         button:hover { background: #b71c1c; }
+        .btn-secondary { background: #666; }
+        .btn-secondary:hover { background: #444; }
+        
         .cart-item { display: flex; justify-content: space-between; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
         #loading { font-style: italic; color: #888; }
+
+        /* Checkout Formular Layout */
+        #checkout-view { display: none; max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full-width { grid-column: span 2; }
+        label { margin-bottom: 5px; font-weight: bold; font-size: 0.9em; }
+        input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="time"], textarea { padding: 10px; border: 1px solid #ccc; border-radius: 4px; width: 100%; box-sizing: border-box; }
+        .form-actions { display: flex; justify-content: space-between; margin-top: 20px; }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <!-- Linke Seite: Produktliste -->
+    <!-- ANSICHT 1: Shop & Warenkorb -->
+    <div id="shop-view">
         <div class="menu-section">
             <h1>Partyservice Joos</h1>
-            <p>Bestellaufnahme</p>
+            <p>Bitte wählen Sie die gewünschten Speisen aus.</p>
             <div id="loading">Produkte werden geladen...</div>
             <div id="menu-container"></div>
         </div>
 
-        <!-- Rechte Seite: Warenkorb -->
         <div class="cart-section">
-            <h2>Aktuelle Bestellung</h2>
+            <h2>Warenkorb</h2>
             <div id="cart-container">
                 <p>Noch keine Artikel ausgewählt.</p>
             </div>
             <br>
-            <button id="btn-checkout" style="width: 100%; display: none;" onclick="startCheckout()">Weiter zur Kundeneingabe</button>
+            <button id="btn-checkout" style="width: 100%; display: none;" onclick="startCheckout()">Zur Kasse</button>
         </div>
+    </div>
+
+    <!-- ANSICHT 2: Checkout / Kundendaten -->
+    <div id="checkout-view">
+        <h2>Liefer- und Kundendaten</h2>
+        <p>Bitte geben Sie die Details für Ihre Veranstaltung ein.</p>
+        
+        <form id="order-form" onsubmit="submitOrder(event)">
+            <div class="form-grid">
+                <div class="form-group"><label>Vorname *</label><input type="text" id="vorname" required></div>
+                <div class="form-group"><label>Nachname *</label><input type="text" id="nachname" required></div>
+                <div class="form-group full-width"><label>Firma / Verein (Optional)</label><input type="text" id="firma"></div>
+                <div class="form-group"><label>Telefon *</label><input type="tel" id="telefon" required></div>
+                <div class="form-group"><label>E-Mail *</label><input type="email" id="email" required></div>
+                <div class="form-group full-width"><label>Straße & Hausnummer *</label><input type="text" id="strasse" required></div>
+                <div class="form-group"><label>PLZ *</label><input type="text" id="plz" required></div>
+                <div class="form-group"><label>Ort *</label><input type="text" id="ort" required></div>
+                <div class="form-group"><label>Datum der Veranstaltung *</label><input type="date" id="eventdatum" required></div>
+                <div class="form-group"><label>Liefer-/Abholzeit *</label><input type="time" id="lieferzeit" required></div>
+                <div class="form-group full-width"><label>Besondere Anmerkungen (Optional)</label><textarea id="anmerkungen" rows="3" placeholder="Z.B. Bitte klingeln bei 'Müller' oder 'Abholung durch Kundenseite'"></textarea></div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="cancelCheckout()">Zurück zum Menü</button>
+                <button type="submit" id="btn-submit">Kostenpflichtig bestellen</button>
+            </div>
+        </form>
     </div>
 
     <script>
@@ -54,9 +98,9 @@
         const API_URL = "https://script.google.com/macros/s/AKfycby0xDHj37CTbQ-pvgYEnGhK3NubJ77lzRGxRD0nFIgp_L5_M8E2DLbifxh6g9bNKD1u/exec"; 
         
         let allProducts = [];
-        let cart = {}; // Format: { produkt_id: { name, menge, einheit } }
+        let cart = {}; 
 
-        // 1. Daten beim Laden abrufen
+        // 1. Daten abrufen
         async function fetchProducts() {
             try {
                 const response = await fetch(API_URL);
@@ -64,32 +108,26 @@
                 if (json.status === "success") {
                     allProducts = json.data;
                     renderMenu();
-                } else {
-                    alert("Fehler beim Laden der Produkte.");
                 }
             } catch (error) {
-                console.error("Fetch Error:", error);
-                document.getElementById('loading').innerText = "Fehler beim Laden. Bitte Seite neu laden.";
+                document.getElementById('loading').innerText = "Fehler beim Laden.";
             }
         }
 
-        // 2. Menü rendern (nach Kategorien sortiert)
+        // 2. Menü rendern
         function renderMenu() {
             document.getElementById('loading').style.display = 'none';
             const container = document.getElementById('menu-container');
             container.innerHTML = '';
 
-            // Produkte nach Kategorie gruppieren
             const categories = {};
             allProducts.forEach(p => {
                 if (!categories[p.kategorie]) categories[p.kategorie] = [];
                 categories[p.kategorie].push(p);
             });
 
-            // HTML für Kategorien und Produkte generieren
             for (const [kategorie, produkte] of Object.entries(categories)) {
                 let catHTML = `<div class="category"><h3>${kategorie}</h3>`;
-                
                 produkte.forEach(p => {
                     catHTML += `
                         <div class="product-card">
@@ -109,28 +147,21 @@
             }
         }
 
-        // 3. Artikel zum Warenkorb hinzufügen
+        // 3. Warenkorb-Logik
         function addToCart(id, name, einheit) {
-            const qtyInput = document.getElementById(`qty-${id}`);
-            const qty = parseInt(qtyInput.value);
-            
+            const qty = parseInt(document.getElementById(`qty-${id}`).value);
             if (qty > 0) {
-                if (cart[id]) {
-                    cart[id].menge += qty; // Wenn schon drin, addieren
-                } else {
-                    cart[id] = { name: name, menge: qty, einheit: einheit }; // Neu anlegen
-                }
-                qtyInput.value = 1; // Input zurücksetzen
+                if (cart[id]) cart[id].menge += qty;
+                else cart[id] = { name: name, menge: qty, einheit: einheit };
+                document.getElementById(`qty-${id}`).value = 1;
                 renderCart();
             }
         }
 
-        // 4. Warenkorb rendern
         function renderCart() {
             const container = document.getElementById('cart-container');
             const btnCheckout = document.getElementById('btn-checkout');
             container.innerHTML = '';
-
             const keys = Object.keys(cart);
             
             if (keys.length === 0) {
@@ -140,33 +171,91 @@
             }
 
             btnCheckout.style.display = 'block';
-
             keys.forEach(id => {
                 const item = cart[id];
                 container.innerHTML += `
                     <div class="cart-item">
-                        <div>
-                            <strong>${item.name}</strong><br>
-                            <small>${item.menge} ${item.einheit}</small>
-                        </div>
-                        <button onclick="removeFromCart('${id}')" style="background: #999; padding: 4px 8px; font-size: 0.8em;">X</button>
+                        <div><strong>${item.name}</strong><br><small>${item.menge} ${item.einheit}</small></div>
+                        <button class="btn-secondary" onclick="removeFromCart('${id}')" style="padding: 4px 8px;">X</button>
                     </div>
                 `;
             });
         }
 
-        // 5. Artikel aus Warenkorb entfernen
         function removeFromCart(id) {
             delete cart[id];
             renderCart();
         }
 
-        // 6. Checkout Dummy Funktion
+        // 4. Ansichten wechseln (Shop <-> Checkout)
         function startCheckout() {
-            alert("Hier blenden wir gleich das Formular für die Kundendaten ein!");
+            document.getElementById('shop-view').style.display = 'none';
+            document.getElementById('checkout-view').style.display = 'block';
         }
 
-        // Skript beim Laden starten
+        function cancelCheckout() {
+            document.getElementById('shop-view').style.display = 'flex';
+            document.getElementById('checkout-view').style.display = 'none';
+        }
+
+        // 5. Bestellung absenden (Daten sammeln)
+        async function submitOrder(event) {
+            event.preventDefault(); // Verhindert das Neuladen der Seite
+            const btnSubmit = document.getElementById('btn-submit');
+            btnSubmit.innerText = "Wird gesendet...";
+            btnSubmit.disabled = true;
+
+            // Datenpaket schnüren
+            const orderData = {
+                kunde: {
+                    vorname: document.getElementById('vorname').value,
+                    nachname: document.getElementById('nachname').value,
+                    firma: document.getElementById('firma').value,
+                    telefon: document.getElementById('telefon').value,
+                    email: document.getElementById('email').value,
+                    strasse: document.getElementById('strasse').value,
+                    plz: document.getElementById('plz').value,
+                    ort: document.getElementById('ort').value
+                },
+                bestellung: {
+                    eventdatum: document.getElementById('eventdatum').value,
+                    lieferzeit: document.getElementById('lieferzeit').value,
+                    anmerkungen: document.getElementById('anmerkungen').value
+                },
+                positionen: cart
+            };
+
+            console.log("Folgende Daten werden an das Backend gesendet:", orderData);
+
+            try {
+                // Hier senden wir die Daten als Text/Plain an Apps Script, um CORS-Fehler zu vermeiden
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' }, 
+                    body: JSON.stringify(orderData)
+                });
+                
+                const result = await response.json();
+                
+                if(result.status === "success") {
+                    alert("Vielen Dank! Die Bestellung wurde erfolgreich übermittelt.");
+                    cart = {}; // Warenkorb leeren
+                    renderCart();
+                    cancelCheckout(); // Zurück zum Shop
+                    document.getElementById('order-form').reset(); // Formular leeren
+                } else {
+                    alert("Fehler beim Senden: " + result.message);
+                }
+            } catch (error) {
+                console.error("Sende-Fehler:", error);
+                alert("Verbindungsfehler. Bitte versuchen Sie es erneut.");
+            } finally {
+                btnSubmit.innerText = "Kostenpflichtig bestellen";
+                btnSubmit.disabled = false;
+            }
+        }
+
+        // Start
         fetchProducts();
     </script>
 </body>
